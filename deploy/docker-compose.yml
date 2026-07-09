@@ -1,0 +1,107 @@
+# 开发环境基础设施（依据《技术选型说明文档》）
+# 用法：docker compose -f deploy/docker-compose.yml up -d
+#
+# 包含：MySQL / Redis / RabbitMQ / MinIO（Sprint 1 起）
+#       ai-service（资质 OCR，真实 PaddleOCR，迭代一 US-1.2；单独起：docker compose -f deploy/docker-compose.yml up -d ai-service）
+#       Milvus + etcd（Sprint 3 智能搜索时启用，可按需注释）
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: scm-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: scm_platform
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 初始化建表脚本（按需放入）
+      - ./sql:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7.2
+    container_name: scm-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: scm-rabbitmq
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # 管理控制台
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  minio:
+    image: minio/minio:latest
+    container_name: scm-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"     # S3 API
+      - "9001:9001"     # 控制台
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio-data:/data
+
+  # ===== 资质 OCR 微服务（迭代一 US-1.2，真实 PaddleOCR）=====
+  # 构建上下文是 ../ai-service（Dockerfile 在那里）。
+  # 默认真实 OCR 模式；首次识别会下载 PP-OCRv4 模型到命名卷 paddle-models 缓存。
+  # 后端在主机跑时通过 http://localhost:8000 调用本服务。
+  #ai-service:
+  #  build:
+  #    context: ../ai-service
+  #  container_name: scm-ai-service
+  #  ports:
+  #    - "8000:8000"
+  #  environment:
+  #    AI_OCR_MODE: paddle
+  #    AI_ENABLE_PADDLE: "true"
+  #    AI_OCR_LANG: ch
+  #    TZ: Asia/Shanghai
+  #  volumes:
+  #    - paddle-models:/root/.paddleocr
+  #  restart: unless-stopped
+
+  # ===== 以下为智能搜索（Sprint 3）所需，未到该阶段可注释 =====
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.5
+    container_name: scm-milvus-etcd
+    environment:
+      - ETCD_AUTO_COMPACTION_MODE=revision
+      - ETCD_AUTO_COMPACTION_RETENTION=1000
+      - ETCD_QUOTA_BACKEND_BYTES=4294967296
+    command: etcd -advertise-client-urls=http://127.0.0.1:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+    volumes:
+      - etcd-data:/etcd
+
+  milvus:
+    image: milvusdb/milvus:v2.4.4
+    container_name: scm-milvus
+    command: ["milvus", "run", "standalone"]
+    depends_on:
+      - etcd
+      - minio
+    environment:
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+    ports:
+      - "19530:19530"   # gRPC
+      - "9091:9091"     # 监控
+    volumes:
+      - milvus-data:/var/lib/milvus
+
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:
+  paddle-models:
+  etcd-data:
+  milvus-data:

@@ -1,0 +1,61 @@
+/*
+ * 全局主题 —— 对齐《前端UI设计规范说明》第 2 章配色 Token。
+ * 在 main.ts 中于 element-plus/dist/index.css 之后引入，以覆盖其默认变量。
+ */
+:root {
+  /* —— 覆盖 Element Plus 主题变量（全站生效）—— */
+  --el-color-primary: #2563EB;
+  --el-color-success: #10B981;
+  --el-color-warning: #F59E0B;
+  --el-color-danger:  #EF4444;
+  --el-color-error:   #EF4444;
+  --el-border-color:  #E2E8F0;
+  --el-border-radius-base: 8px; /* 按钮/输入框 */
+
+  /* —— 项目自定义 Token（组件 scoped 样式用 var() 引用）—— */
+  --scm-primary: #2563EB;
+  --scm-primary-dark: #004AC6;
+  --scm-primary-tint: #EFF4FF;
+  --scm-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+  --scm-ai-purple: #7C3AED;
+  --scm-ai-cyan: #06B6D4;
+
+  --scm-risk-high: #EF4444;
+  --scm-risk-medium: #F59E0B;
+  --scm-risk-low: #10B981;
+
+  --scm-text: #1F2937;
+  --scm-text-secondary: #6B7280;
+  --scm-placeholder: #9CA3AF;
+  --scm-border: #E2E8F0;
+  --scm-bg: #F8FAFC;
+  --scm-card: #FFFFFF;
+
+  --scm-card-radius: 16px;
+  --scm-gutter: 24px;
+  --scm-page-margin: 32px;
+  --scm-sidebar-width: 240px;
+  --scm-sidebar-collapsed: 64px;
+  --scm-header-height: 64px;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--scm-bg);
+  color: var(--scm-text);
+  /* 字体落地：正文用 Inter + 系统中文字体；Hanken Grotesk/JetBrains Mono 后续如需自托管再补（详见设计规范第 4 章） */
+  font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+/* 卡片统一更大圆角与浅边框（规范 3.4 Level 1） */
+.el-card {
+  border-radius: var(--scm-card-radius);
+  border-color: var(--scm-border);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04) !important;
+}

@@ -1,0 +1,380 @@
+@host = http://localhost:8080
+@supplierId = 2064999755817787393
+@userId = 2065002805248761857
+@contractId = 2065002953936838658
+@qualificationId = 2065270000000000001
+@performanceId = 2065270000000000002
+@riskAssessmentId = 2065270000000000003
+@riskWarningId = 2065270000000000004
+@contractReviewRecordId = 2065270000000000005
+@contractFulfillmentRecordId = 2065270000000000006
+
+### 健康检查
+GET {{host}}/api/system/health
+
+### 分页查询供应商
+GET {{host}}/api/suppliers?current=1&size=10&keyword=SUP-TEST-001
+
+### 创建供应商
+POST {{host}}/api/suppliers
+Content-Type: application/json
+
+{
+  "supplierCode": "SUP-TEST-001",
+  "supplierName": "测试供应商001",
+  "creditCode": "91310000TEST000001",
+  "contactPerson": "张三",
+  "contactPhone": "13800000001",
+  "contactEmail": "supplier001@test.com",
+  "mainProducts": "电子元件",
+  "legalRepresentative": "李四",
+  "registeredCapital": 200.00,
+  "address": "上海市浦东新区测试路1号"
+}
+
+
+### 查询供应商详情
+GET {{host}}/api/suppliers/{{supplierId}}
+
+### 更新供应商
+PUT {{host}}/api/suppliers/{{supplierId}}
+Content-Type: application/json
+
+{
+  "supplierCode": "SUP-TEST-001",
+  "supplierName": "测试供应商001-已更新",
+  "creditCode": "91310000TEST000001",
+  "contactPerson": "王五",
+  "contactPhone": "13800000002",
+  "contactEmail": "supplier001-update@test.com",
+  "mainProducts": "电子元件、连接器",
+  "legalRepresentative": "赵六",
+  "registeredCapital": 300.50,
+  "address": "上海市浦东新区测试路2号",
+  "supplierStatus": "APPROVED",
+  "riskLevel": "LOW",
+  "riskScore": 12.50
+}
+
+### 创建系统用户
+POST {{host}}/api/system/users
+Content-Type: application/json
+
+{
+  "username": "supplier_user_001",
+  "password": "123456",
+  "realName": "供应商账号001",
+  "phone": "13900000001",
+  "email": "user001@test.com",
+  "userType": "SUPPLIER",
+  "accountStatus": "ACTIVE",
+  "supplierId": {{supplierId}}
+}
+
+### 分页查询系统用户
+GET {{host}}/api/system/users?current=1&size=10&keyword=supplier_user_001
+
+### 查询系统用户详情
+GET {{host}}/api/system/users/{{userId}}
+
+### 更新系统用户
+PUT {{host}}/api/system/users/{{userId}}
+Content-Type: application/json
+
+{
+  "username": "supplier_user_001",
+  "password": "654321",
+  "realName": "供应商账号001-已更新",
+  "phone": "13900000002",
+  "email": "user001-update@test.com",
+  "userType": "SUPPLIER",
+  "accountStatus": "ACTIVE",
+  "supplierId": {{supplierId}}
+}
+
+### 创建合同
+POST {{host}}/api/contracts
+Content-Type: application/json
+
+{
+  "contractNo": "CON-TEST-001",
+  "contractName": "测试合同001",
+  "contractType": "采购合同",
+  "supplierId": {{supplierId}},
+  "contractAmount": 500000.00,
+  "signingDate": "2026-06-11",
+  "effectiveDate": "2026-06-11",
+  "expiryDate": "2027-06-10",
+  "fileUrl": "http://localhost/files/test-contract.pdf"
+}
+
+### 分页查询合同
+GET {{host}}/api/contracts?current=1&size=10&keyword=CON-TEST-001
+
+### 查询合同详情
+GET {{host}}/api/contracts/{{contractId}}
+
+### 更新合同
+PUT {{host}}/api/contracts/{{contractId}}
+Content-Type: application/json
+
+{
+  "contractNo": "CON-TEST-001",
+  "contractName": "测试合同001-已更新",
+  "contractType": "框架合同",
+  "supplierId": {{supplierId}},
+  "contractAmount": 650000.00,
+  "signingDate": "2026-06-11",
+  "effectiveDate": "2026-06-12",
+  "expiryDate": "2027-06-30",
+  "contractStatus": "ACTIVE",
+  "reviewStatus": "PENDING",
+  "fileUrl": "http://localhost/files/test-contract-v2.pdf"
+}
+
+### 删除合同
+DELETE {{host}}/api/contracts/{{contractId}}
+
+### 删除系统用户
+DELETE {{host}}/api/system/users/{{userId}}
+
+### 删除供应商
+DELETE {{host}}/api/suppliers/{{supplierId}}
+
+### 创建供应商资质
+POST {{host}}/api/supplier-qualifications
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "qualificationType": "营业执照",
+  "qualificationName": "营业执照正本",
+  "certificateNo": "QUAL-TEST-001",
+  "validFrom": "2026-01-01",
+  "validTo": "2027-01-01",
+  "qualificationStatus": "VALID",
+  "fileUrl": "http://localhost/files/qualification-001.pdf",
+  "fileType": "PDF",
+  "extractedData": "{\"company\":\"测试供应商001\"}",
+  "auditBy": {{userId}},
+  "auditTime": "2026-06-12T10:00:00",
+  "auditRemark": "初审通过"
+}
+
+### 分页查询供应商资质
+GET {{host}}/api/supplier-qualifications?current=1&size=10&supplierId={{supplierId}}
+
+### 查询供应商资质详情
+GET {{host}}/api/supplier-qualifications/{{qualificationId}}
+
+### 更新供应商资质
+PUT {{host}}/api/supplier-qualifications/{{qualificationId}}
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "qualificationType": "营业执照",
+  "qualificationName": "营业执照正本-更新",
+  "certificateNo": "QUAL-TEST-001",
+  "validFrom": "2026-01-01",
+  "validTo": "2028-01-01",
+  "qualificationStatus": "VALID",
+  "fileUrl": "http://localhost/files/qualification-001-v2.pdf",
+  "fileType": "PDF",
+  "extractedData": "{\"company\":\"测试供应商001\",\"status\":\"renewed\"}",
+  "auditBy": {{userId}},
+  "auditTime": "2026-06-12T11:00:00",
+  "auditRemark": "复审通过"
+}
+
+### 创建供应商绩效
+POST {{host}}/api/supplier-performances
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "score": 92.50,
+  "performanceLevel": "A",
+  "evaluationDimension": "交付及时率",
+  "evaluationRemark": "交付稳定，表现优秀",
+  "evaluator": "采购经理",
+  "evaluationTime": "2026-06-12T10:30:00"
+}
+
+### 分页查询供应商绩效
+GET {{host}}/api/supplier-performances?current=1&size=10&supplierId={{supplierId}}
+
+### 查询供应商绩效详情
+GET {{host}}/api/supplier-performances/{{performanceId}}
+
+### 更新供应商绩效
+PUT {{host}}/api/supplier-performances/{{performanceId}}
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "score": 95.00,
+  "performanceLevel": "A+",
+  "evaluationDimension": "交付及时率",
+  "evaluationRemark": "持续稳定交付",
+  "evaluator": "采购总监",
+  "evaluationTime": "2026-06-12T13:30:00"
+}
+
+### 创建供应商风险评估
+POST {{host}}/api/supplier-risk-assessments
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "riskScore": 18.80,
+  "riskLevel": "LOW",
+  "riskBasis": "资质有效、绩效良好、合同履约正常",
+  "qualificationStatusSnapshot": "VALID",
+  "performanceSnapshot": "A",
+  "contractFulfillmentSnapshot": "NORMAL"
+}
+
+### 分页查询供应商风险评估
+GET {{host}}/api/supplier-risk-assessments?current=1&size=10&supplierId={{supplierId}}
+
+### 查询供应商风险评估详情
+GET {{host}}/api/supplier-risk-assessments/{{riskAssessmentId}}
+
+### 更新供应商风险评估
+PUT {{host}}/api/supplier-risk-assessments/{{riskAssessmentId}}
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "riskScore": 25.50,
+  "riskLevel": "MEDIUM",
+  "riskBasis": "发现轻微延期，需要持续观察",
+  "qualificationStatusSnapshot": "VALID",
+  "performanceSnapshot": "A-",
+  "contractFulfillmentSnapshot": "SLIGHT_DELAY"
+}
+
+### 创建供应商风险预警
+POST {{host}}/api/supplier-risk-warnings
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "bizType": "CONTRACT",
+  "bizId": {{contractId}},
+  "warningType": "履约延期",
+  "warningLevel": "MEDIUM",
+  "warningContent": "合同履约节点存在延期风险",
+  "warningStatus": "PENDING",
+  "triggerTime": "2026-06-12T14:00:00",
+  "processedBy": {{userId}},
+  "processedTime": "2026-06-12T15:00:00"
+}
+
+### 分页查询供应商风险预警
+GET {{host}}/api/supplier-risk-warnings?current=1&size=10&supplierId={{supplierId}}
+
+### 查询供应商风险预警详情
+GET {{host}}/api/supplier-risk-warnings/{{riskWarningId}}
+
+### 更新供应商风险预警
+PUT {{host}}/api/supplier-risk-warnings/{{riskWarningId}}
+Content-Type: application/json
+
+{
+  "supplierId": {{supplierId}},
+  "bizType": "CONTRACT",
+  "bizId": {{contractId}},
+  "warningType": "履约延期",
+  "warningLevel": "HIGH",
+  "warningContent": "延期风险上升，需要人工介入",
+  "warningStatus": "PROCESSED",
+  "triggerTime": "2026-06-12T14:00:00",
+  "processedBy": {{userId}},
+  "processedTime": "2026-06-12T16:00:00"
+}
+
+### 创建合同评审记录
+POST {{host}}/api/contract-review-records
+Content-Type: application/json
+
+{
+  "contractId": {{contractId}},
+  "reviewType": "法务评审",
+  "reviewStatus": "PASSED",
+  "riskLevel": "LOW",
+  "reviewSummary": "条款完整，可签署",
+  "riskPoints": "无重大风险点",
+  "reviewerId": {{userId}},
+  "reviewedTime": "2026-06-12T16:30:00"
+}
+
+### 分页查询合同评审记录
+GET {{host}}/api/contract-review-records?current=1&size=10&contractId={{contractId}}
+
+### 查询合同评审记录详情
+GET {{host}}/api/contract-review-records/{{contractReviewRecordId}}
+
+### 更新合同评审记录
+PUT {{host}}/api/contract-review-records/{{contractReviewRecordId}}
+Content-Type: application/json
+
+{
+  "contractId": {{contractId}},
+  "reviewType": "法务复审",
+  "reviewStatus": "PASSED",
+  "riskLevel": "LOW",
+  "reviewSummary": "复审完成，可继续执行",
+  "riskPoints": "关注付款节点",
+  "reviewerId": {{userId}},
+  "reviewedTime": "2026-06-12T17:00:00"
+}
+
+### 创建合同履约记录
+POST {{host}}/api/contract-fulfillment-records
+Content-Type: application/json
+
+{
+  "contractId": {{contractId}},
+  "fulfillmentStatus": "IN_PROGRESS",
+  "plannedDate": "2026-06-20",
+  "actualDate": "2026-06-20",
+  "fulfillmentRemark": "首批已按计划交付"
+}
+
+### 分页查询合同履约记录
+GET {{host}}/api/contract-fulfillment-records?current=1&size=10&contractId={{contractId}}
+
+### 查询合同履约记录详情
+GET {{host}}/api/contract-fulfillment-records/{{contractFulfillmentRecordId}}
+
+### 更新合同履约记录
+PUT {{host}}/api/contract-fulfillment-records/{{contractFulfillmentRecordId}}
+Content-Type: application/json
+
+{
+  "contractId": {{contractId}},
+  "fulfillmentStatus": "COMPLETED",
+  "plannedDate": "2026-06-20",
+  "actualDate": "2026-06-21",
+  "fulfillmentRemark": "最终完成交付，晚 1 天"
+}
+
+### 删除合同履约记录
+DELETE {{host}}/api/contract-fulfillment-records/{{contractFulfillmentRecordId}}
+
+### 删除合同评审记录
+DELETE {{host}}/api/contract-review-records/{{contractReviewRecordId}}
+
+### 删除供应商风险预警
+DELETE {{host}}/api/supplier-risk-warnings/{{riskWarningId}}
+
+### 删除供应商风险评估
+DELETE {{host}}/api/supplier-risk-assessments/{{riskAssessmentId}}
+
+### 删除供应商绩效
+DELETE {{host}}/api/supplier-performances/{{performanceId}}
+
+### 删除供应商资质
+DELETE {{host}}/api/supplier-qualifications/{{qualificationId}}
